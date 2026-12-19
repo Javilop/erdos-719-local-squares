@@ -1,0 +1,664 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=27mm,right=27mm,top=24mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr}
+\usepackage{fontspec}
+\setmainfont{texgyrepagella-regular.otf}[BoldFont=texgyrepagella-bold.otf,ItalicFont=texgyrepagella-italic.otf,BoldItalicFont=texgyrepagella-bolditalic.otf]
+\usepackage{unicode-math}
+\setmathfont{texgyrepagella-math.otf}
+\definecolor{ink}{HTML}{182E42}
+\definecolor{sea}{HTML}{006355}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,citecolor=sea]{hyperref}
+\hypersetup{pdftitle={Local squares and tetrahedron packings},pdfauthor={Javi Lopez}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\linespread{1.12}
+\setlength{\emergencystretch}{2em}
+\newcommand{\repo}{\href{https://github.com/Javilop/erdos-719-local-squares}{\texttt{github.com/Javilop/erdos-719-local-squares}}}
+\newcommand{\heading}[1]{\par\noindent{\color{sea}\bfseries #1}\enspace}
+\newcommand{\sect}[2]{\par\medskip{\color{sea}\large\bfseries #1\quad #2}\par\nopagebreak\smallskip}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{sea}\textsc{Erdős Problem 719}}
+\fancyhead[R]{\small\color{ink}Twenty and twenty-one vertices}
+\fancyfoot[L]{\small\color{ink}Javi Lopez\quad /\quad 19 December 2026}
+\fancyfoot[R]{\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\clubpenalty=10000\widowpenalty=10000\raggedbottom
+\newcommand{\ex}{\operatorname{ex}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\hole}{\mathcal D}
+\newcommand{\db}[2]{\binom{#1}{#2}}
+\begin{document}
+{\fontsize{21}{26}\selectfont\bfseries\color{ink}
+Local squares and tetrahedron packings\par}
+\vspace{2mm}
+{\large Javi Lopez}\hfill 19 December 2026\par
+\medskip
+\heading{Abstract}
+We prove the rank-three case of the Erdős–Sauer decomposition
+problem for orders twenty and twenty-one. We bound increments
+of the tetrahedron Turán number by counting triangles in the
+complements of vertex links. On six points we expand squares
+at roots of size two and four, retaining the terms from
+overlapping extensions. Seventeen integer certificates combine
+these inequalities with counts of holes and a packing estimate
+from quadruple systems.
+
+\sect{1}{The result}
+Let $T_n$ be the maximum size of a family of triples on $n$
+points containing no tetrahedron, where a tetrahedron consists
+of all four triples on a four-set. In a family $\HH$ write
+$\FF$ for the four-sets giving tetrahedra. A packing is a
+subfamily of $\FF$ in which no triple occurs twice.
+
+\heading{Theorem 1}
+\emph{For $n\in\{20,21\}$, every family $\HH$ of $h$ triples on
+$n$ points with maximum packing size $m$ satisfies}
+\[
+                         h-3m\le T_n.
+\]
+
+Indeed, a packing of size $m$ and the remaining $h-4m$ triples
+partition $\HH$ into $h-3m$ complete three-graphs. Together
+with~\cite[Theorem 1]{nineteen}, the theorem proves the bound
+in Erdős Problem 719~\cite{er} in rank three through order
+twenty-one.
+
+We need no exact value of $T_n$. The proof uses two lower
+bounds. One counts triples in the cyclic construction.
+The other controls $T_n-T_{n-1}$ by examining a maximum
+tetrahedron-free family on $n-1$ points. The latter bound
+restricts the local degrees in a counterexample.
+
+\heading{Materials}
+The article, integer certificates and code are at
+\begin{center}\repo.\end{center}
+
+\newpage
+\sect{2}{An increment bound from complement links}
+
+For three classes of sizes $a,b,c$, take all triples meeting
+all three classes and those with two points in one class and
+one in its cyclic successor. Three points in a class give
+a missing triple. A split $2+2$ would require both orientations,
+and $2+1+1$ both destinations for the doubled class. Hence
+\[
+ T_n\ge C_n=abc+\db a2 b+\db b2 c+\db c2 a,
+\]
+where $a,b,c$ are balanced, in nonincreasing order, with
+sum $n$. Thus $C_{19}=573$, $C_{20}=672$ and $C_{21}=784$.
+
+\heading{Lemma 2}
+\emph{We have $T_{20}-T_{19}\ge95$ and $T_{21}-T_{20}\ge105$.}
+
+\emph{Proof.}
+Put $v=n-1$, $t=T_v$ and $z=\binom v3-t$. Suppose
+$T_n-T_v\le\delta$, where $\delta=94$ for $n=20$ and
+$\delta=104$ for $n=21$. Fix an extremal tetrahedron-free
+family on $v$ vertices. Write $e_x$ for the degree of $x$ and
+$D_x$ for the graph on the other points in which $yz$ is an
+edge if $xyz$ is absent.
+
+Clone $x$ to $x'$ and add $xx'y$ for every $y$ in a largest
+clique of $D_x$. A tetrahedron containing both clones would
+need two clique points forming a present triple with $x$.
+A tetrahedron using just $x'$ would give an old tetrahedron.
+Thus $e_x+\omega(D_x)\le\delta$. Since $\delta<\binom{v-1}2$,
+each $D_x$ has an edge. In particular
+\[
+ \ell_x=\delta-2-e_x\ge0,\quad
+ \omega(D_x)\le\ell_x+2,\quad
+ \sum_x\ell_x=v(\delta-2)-3t.
+\]
+Let $t_{xy}$ count the missing triples through the pair $xy$,
+$P=\sum_{xy}\binom{t_{xy}}2$ the number of pairs of missing
+triples sharing two vertices, and $A$ the total number of
+triangles in the graphs $D_x$. A four-set with $r$ missing
+triples contributes $\binom r2$ to $P$ and $\binom r3$ to $A$.
+As $1\le r\le4$, we have $\binom r3\ge\binom r2-r+1$. Thus
+\[
+                      A\ge P-(v-3)z+\db v4.
+\]
+
+\newpage
+The neighbourhood of $y$ in $D_x$ has $t_{xy}$ vertices and
+clique number at most $\ell_x+1$. Turán's graph theorem bounds
+its edges by $\tfrac12 t_{xy}^2(1-1/(\ell_x+1))$.
+Summing over ordered pairs counts each triangle three times,
+so that
+\[
+ 6A\le4P+6z-\sum_x\frac{\sum_{y\ne x}t_{xy}^2}{1+\ell_x}.
+\]
+Since $\sum_{y\ne x}t_{xy}=2(\binom{v-1}2-e_x)$, Cauchy's
+inequality therefore gives
+\[
+  2P-6(v-2)z+6\db v4+\sum_x g(\ell_x)\le0,\qquad
+  g(j)=\frac{4(\binom{v-1}2-\delta+2+j)^2}{(v-1)(1+j)}.
+\]
+
+Both $\binom j2$ and $g(j)$ are convex for $j\ge0$. For $g$
+this follows by division into an affine function plus a
+nonnegative multiple of $1/(1+j)$. A sum of either over $k$
+nonnegative integers of total $s$ is minimized when the
+integers differ by at most one. For each
+\[
+ \max(C_v,C_n-\delta)\le t\le\lfloor v(\delta-2)/3\rfloor
+\]
+apply this observation to $P$ with $(k,s)=(\binom v2,3z)$
+and to $\sum_xg(\ell_x)$ with $(k,s)=(v,v(\delta-2)-3t)$.
+The resulting lower bounds on the left side, rounded down, are
+\begin{center}
+\begin{tabular}{@{}ccl@{}}
+\toprule
+$n$ & $t$ in order & Lower bounds\\
+\midrule
+20 & 578 to 582 & $382,\ 1647,\ 2912,\ 4178,\ 5443$\\
+21 & 680 & $8116$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every value contradicts the inequality. \hfill$\square$
+
+\sect{3}{Consequences of minimality}
+Proceed in increasing order of $n$, starting with the
+nineteen-point theorem~\cite{nineteen}. Suppose that
+$\HH$ violates Theorem 1, with as few triples as possible at
+this order. Call absent triples holes, put
+$d=\binom n3-h$ and write $d_v$ for the number of holes
+through $v$. Then
+\[
+ d+3m\le R_n=\db n3-C_n-1,\qquad R_{20}=467,\quad R_{21}=545.
+ \tag{1}
+\]
+
+\newpage
+A point is active if it occurs in a tetrahedron. Let $a$
+count the active points, $b=n-a$, and
+$c_f=|\{B\in\FF:f\subset B\}|$ for each present triple $f$.
+Then $c_f\ne1$. Otherwise delete the other three faces of the
+unique tetrahedron through $f$. Every remaining packing can
+be extended by this tetrahedron, giving a smaller counterexample.
+
+\heading{Packing through a vertex}
+Following~\cite{dav}, let $L_v$ consist of the triples $f$ with
+$f\cup\{v\}\in\FF$. Let $P$ be a maximum packing of triples of
+$L_v$ with no repeated pair and put $p_v=|P|$.
+After deleting $v$ and the triples of $P$, any packing extends
+by the $p_v$ tetrahedra over $P$. The preceding order gives
+\[
+ h-\left(\db{n-1}2-d_v\right)-p_v \le T_{n-1}+3(m-p_v).
+\]
+Using $h\ge T_n+3m+1$ and Lemma 2, this yields
+\[
+ d_v\le A_n+22-2p_v,\qquad A_{20}=53,\quad A_{21}=62.
+\]
+
+For an active $v$, suppose some maximum $P$ allows a cover of
+$L_v\mathbin{\backslash}P$ by at most $2p_v$ pairs, each remaining
+triple containing a chosen pair. Keep $v$ and delete the triples
+in $P$ and those formed by adjoining $v$ to these pairs. This
+removes between one and $3p_v$ triples. Every remaining
+tetrahedron avoids $v$ and has no face in $P$, so the packing
+number is at most $m-p_v$. Minimality would give
+$h-3p_v\le T_n+3(m-p_v)$, a contradiction.
+The deletion theorem~\cite[Theorem 1]{ten} gives such a choice
+of $P$ whenever $p_v\le10$.
+Consequently $p_v\ge11$ at active points. Mark the inactive
+points with colour one and the others with colour zero.
+At a point of colour $i$ we have
+\[
+                             d_v\le A_n+22i. \tag{2}
+\]
+
+\heading{The active set}
+There is at least one tetrahedron. If $a\le11$, the vertices
+of a nonempty $L_v$ lie among at most ten points. Split them
+into two classes of at most five each. The at most twenty pairs
+inside classes cover $L_v$, which is impossible.
+
+\newpage
+If $a=12$, fix an active $v$. On the other eleven active
+points at most two pairs $xy$ can have $vxy$ absent.
+Indeed, otherwise place the ends of three such pairs inside
+one class of a $6+5$ split. Of the $25$ internal pairs at most
+$22$ give a present triple with $v$. They cover $L_v$,
+again impossible.
+
+It follows by summing over active points that at most
+$12\cdot2/3=8$ triples are absent on the active set.
+Among triples on the other eleven points at most eight
+are absent and at most $2\cdot9$ contain a pair not forming
+a triple with $v$. Thus $|L_v|\ge165-8-18=139$.
+Label these eleven points by the residues modulo eleven.
+Triples of equal sum share no pair, so $p_v\ge\lceil139/11\rceil=13$.
+But all $25$ internal pairs of the split cover $L_v$.
+Hence $13\le a\le n$.
+
+\sect{4}{A lower bound for packing}
+Use the two sampling estimates from~\cite[Section 2]{seventeen}
+and~\cite[Section 3]{nineteen}. They concern arbitrary
+families of four-sets, so one may discard all inactive points
+or pad by isolated points for this calculation.
+At a tetrahedron $B$, keep the face degrees $c_0\ge c_1\ge c_2\ge c_3$
+and put $D(B)=\sum_{i=0}^3(c_i-1)$. For a sublist
+$C=(x_0,\dots,x_{l-1})$ in decreasing order with ties allowed let
+\[
+ Q_N(C)=\prod_{i=0}^{l-1}\frac{(N-3-x_i-i)_+}{N-4-i}.
+\]
+Here $y_+=\max(y,0)$. Write $Q_N^{(l)}$ for the mean over the $\binom4l$ choices of
+$l$ faces. For $13\le a\le17$ take $q=16$, and for $19\le a\le21$
+take $q=20$. Set $N=\max(a,q)$. Then
+\[
+ m\ \ge\ \sum_{B\in\FF} w(B),\qquad
+ w(B)=\left[q-3-(q-4)Q_N^{(4)}+\frac{N-q}{N-4}D(B)\right]^{-1}.
+\]
+Here the systems needed on $16$ and $20$ points are the complete
+quadruple systems described in~\cite[Section 3]{nineteen}.
+For $a=18$ use the partial design there, giving the same
+packing bound with
+\[
+ w(B)=198/\left(3060-2538Q_{18}^{(4)}-288Q_{18}^{(3)}-36Q_{18}^{(2)}\right).
+\]
+
+\newpage
+\sect{5}{Squares at two and four points}
+We use sums of squares in the spirit of flag algebra
+arguments~\cite{raz}, with exact finite multiplicities for
+coinciding and overlapping extensions. Each square gives a
+function of an uncoloured six-set $S$ whose sum over all $S$
+is nonnegative. It may take negative values on individual
+six-sets. This lets us redistribute scores among the local
+configurations of holes.
+
+\heading{Pairs}
+For a pair $p=\{u,v\}$ with $u<v$ and a disjoint pair $q$,
+let $i$ count the points of $q$ which give holes with $p$.
+Write $X$ and $Y$ for the indicators that $q\cup\{u\}$ and
+$q\cup\{v\}$ are holes. For a fixed integer vector $r$
+use one of the following functions, with indices starting at zero.
+\[
+ \alpha_{pq} =
+ \begin{cases}
+ r_{3i+X+Y}&\text{for a vector of length nine},\\
+ r_i(X-Y)&\text{for a vector of length three}.
+ \end{cases}
+\]
+For a six-set $S$ sum over pairs $p$ in $S$ and ordered choices
+$q,q'$ of pairs in $S\mathbin{\backslash}p$,
+\[
+ W_2(S)=\sum_{p,q,q'}\alpha_{pq}\alpha_{pq'}
+ \begin{cases}
+ 2 & q=q',\\
+ n-4 & |q\cap q'|=1,\\
+ (n-4)(n-5)&q\cap q'=\varnothing.
+ \end{cases}
+\]
+Reversing the orientation of $p$ has no effect on a product.
+The three cases use four, five and six points respectively,
+and have $\binom{n-4}{2}$, $n-5$ and one extension to $S$.
+Thus
+\[
+ \sum_S W_2(S)=(n-4)(n-5)\sum_p
+          \left(\sum_{q\text{ disjoint from }p}\alpha_{pq}\right)^2\ge0.
+\]
+
+\heading{Four points}
+Fix $j\in\{0,1,2,3,4\}$ and a vector $r$ of length $64$.
+Use every ordered list $B=(b_1,b_2,b_3,b_4)$ of distinct points
+whose holes among its four triples are exactly the complements
+of $b_1,\ldots,b_j$. Here $B$ can have holes and need not be
+a tetrahedron.
+
+\newpage
+Given $x$ outside the list, form a six-bit index $I_B(x)$.
+In lexicographic order of $1\le i<k\le4$, starting with the
+low bit, put a one for a hole $\{b_i,b_k,x\}$. Set $f_B(x)=r_{I_B(x)}$.
+For each six-set $S$, sum over the allowed lists in it,
+writing $x,y$ for the two remaining points. Put
+\[
+ W_4(S)=\sum_B\bigl(f_B(x)^2+f_B(y)^2+2(n-5)f_B(x)f_B(y)\bigr).
+\]
+For fixed $B,x$ the square term appears for each of $n-5$
+partners $y$, and an unordered pair of outside points occurs once.
+Hence
+\[
+              \sum_S W_4(S)=(n-5)\sum_B
+                     \left(\sum_{x\notin B}f_B(x)\right)^2\ge0.
+\]
+
+\sect{6}{The records and their scores}
+
+We describe the incidence counts from~\cite[Sections 4--6]{nineteen}
+for the present orders. Set $L=10^{15}\binom{n-3}2$.
+Give each five-set $L/\binom{n-3}2$ per hole in it, since
+each hole lies in $\binom{n-3}2$ five-sets. Give each
+tetrahedron $\lfloor3Lw(B)\rfloor$ at the first of its two
+records. All other initial scores are zero.
+For every square listed with multiplier $c>0$, subtract
+$cW_2(S)$ or $cW_4(S)$ at each six-set.
+The sum of scores is at most $L(d+3m)$ by Sections 4 and 5.
+
+Each further rule adds the indicated entries times an
+integer coefficient indexed by the parameters of the rule.
+Omitted coefficients are zero.
+
+\heading{Two records for each tetrahedron}
+The first lists the four face degrees. For $u\notin B$ write
+$j_B(u)$ for the number of faces of $B$ that extend with $u$
+to tetrahedra. If three extend then every pair in $B$ forms a
+present triple with $u$, so the fourth also extends.
+The second record counts the $z_i$ outside points of each
+type $i\in I=\{0,1,2,4\}$. Including all inactive points gives
+\[
+ \sum_i z_i=n-4,\quad z_0\ge b,\quad
+ \sum_i i z_i=D(B),\quad z_4\le c_3-1\le c_0-1\le n-4-z_0. \tag{3}
+\]
+
+\newpage
+Each face extends to $c_f-1$ outside points, including
+all points of type four and none of type zero.
+For an unordered pair of outside points with types
+$i\le j$ write $s_{ij}(B)$ for the number of such pairs,
+equal to $z_i z_j$ for $i<j$ and $\binom{z_i}2$ for $i=j$.
+On a six-set join two points when deleting them leaves a
+tetrahedron $B$. The degrees of the two ends of this edge,
+each reduced by one, are the two types in reverse order.
+Indeed, each other neighbour of the second endpoint specifies
+a point of $B$ replaced by the first endpoint.
+
+\heading{Rules for the two records}
+Apply the following for all relevant indices.
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item \texttt{rank}$(D)$ adds one at each first record with
+total $D$ and subtracts one at each second record with that
+total, using (3).
+\item \texttt{sig}$(i,j)$ adds one at a six-set for each edge
+of class $i,j$ and subtracts $s_{ij}(B)$ at the second record
+of each tetrahedron. The total is zero by the six-point count.
+\item \texttt{mint}$(D,t)$ applies to records of total $D$.
+Subtract one at the first if $c_3-1\ge t$, and add one at the
+second if $z_4\ge t$.
+\item \texttt{maxt}$(D,t)$ also applies to records of total $D$.
+Add one at the first if $c_0-1\ge t$, and subtract one at the
+second if $n-4-z_0\ge t$.
+\end{itemize}
+For these last two rules take $1\le t\le n-4$. The coefficients
+must be nonnegative because the rules have nonpositive total
+by (3). The rules from \texttt{cons} through \texttt{C} all have total zero.
+
+
+\heading{Four-sets and extensions}
+For \texttt{cons}$(r,l)$ take a four-set with $r$ marked points and
+$l$ holes. Add $b-r$ in each extension to a five-set by an unmarked
+point and $-(a-4+r)$ in each extension by a marked point.
+There are respectively $a-4+r$ and $b-r$ extensions.
+
+\heading{Counts across different sizes}
+Let $t_p$ count the holes through a pair $p$. Rule \texttt{F}
+adds one at each five-set for each tetrahedron it contains,
+subtracting $n-4$ at the first record of each tetrahedron.
+Rule \texttt{n4}$(i)$ adds one at each six-set for each pair
+with $i$ hole completions in that set, subtracting
+$\binom{t_p}i\binom{n-2-t_p}{4-i}$ at the pair.
+Rule \texttt{f5}$(R)$ disregards colours. Add one at a six-set
+for each of its five-subsets with hole pattern $R$ up to
+relabelling. Subtract $n-5$ at each five-set of pattern $R$.
+Each subtraction counts all possible extensions.
+
+\newpage
+\heading{At a point}
+At $v$ of colour $c$ let $D_i$ count incident holes with $i$
+marked points besides $v$, for $0\le i\le2$. Thus
+$d_v=D_0+D_1+D_2$. Rule \texttt{degree}$(c,i)$ adds one in
+each five-set for each such incidence in it and subtracts
+$\binom{n-3}2D_i$ at the point.
+
+Rule \texttt{stars}$(c,i,j)$, $i\le j$, considers an unordered
+pair of distinct holes of types $i,j$ through $v$. Add one in
+each five-set containing them if they share two points, and
+$n-4$ if they share just $v$. Either way the total per pair
+at this centre is $n-4$. At $v$ subtract $(n-4)D_iD_j$ if
+$i<j$, and $(n-4)\binom{D_i}2$ if $i=j$.
+
+\heading{At a pair}
+Take a pair $p$ with $r$ marked points. There are $u=a-2+r$
+unmarked and $v=b-r$ marked points outside it. Let $x,y$
+count its completions to holes in these two groups respectively,
+and put $t_p=x+y$. For \texttt{pair}$(r,l,i,j)$ add one
+in each extension by three points, $l$ marked, giving exactly
+$i$ unmarked and $j$ marked completions to holes. At $p$ subtract
+\[
+           \db xi\db{u-x}{3-l-i}\db yj\db{v-y}{l-j}.
+\]
+This counts precisely the indicated extensions.
+
+We refine the pair counts by the colour of the third point.
+Put $(u_0,u_1)=(u,v)$ and $(x_0,x_1)=(x,y)$.
+Rule \texttt{pairG}$(r,t,c)$ adds one at each present triple
+for each constituent pair with $r$ marks and value $t$ whose
+opposite point has colour $c$. At each such pair subtract
+$u_c-x_c$. Rule \texttt{pairX}$(r,t,c)$ does the same for
+holes, subtracting $x_c$.
+
+
+\heading{Two views of a triple}
+For every triple $f$ let $J=1$ if $f$ is a hole and $J=0$
+otherwise. In its first record, keep the three pair values
+$t_p$ for $p\subset f$ and write $s_f$ for their sum. Keep
+also $c_f$, the tetrahedron degree for present $f$, setting
+$c_f=-1$ by convention for holes.
+
+For the second record consider the $n-3$ outside points.
+At a point $u$ count how many of the three triples formed by $u$
+and a pair of $f$ are holes. Let $m_i$ be the number of points
+giving count $i$, for $0\le i\le3$. Then
+\[
+ \sum_{i=0}^3m_i=n-3,\qquad
+ \sum_{i=0}^3i m_i=s_f-3J,\qquad
+ c_f=m_0\quad\text{if }J=0.
+\]
+Each hole other than $f$ through a pair of $f$ uses exactly
+one outside point. If $f$ is a hole it contributes
+once at each of its three pairs.
+
+Rule \texttt{star3}$(J,c_f,s_f-3J)$ adds one at the first
+record, subtracting one at the second, with the indices taken
+from each record as above.
+
+\newpage
+\heading{Several outside points}
+Choose $l=2$ or $3$ points outside $f$ and sort their counts
+into a list $I$. If $r_i$ is the multiplicity of $i$ in $I$,
+the number of ways to do this for a specified $I$ is
+\[
+                            \prod_{i=0}^3\db{m_i}{r_i}.
+\]
+Add one at the resulting $(3+l)$-set for every choice of $f$
+in it giving the specified $J,I$. Subtract the displayed
+product at the second record of $f$. This is
+\texttt{extend}$(J,I)$ for $l=2$ and \texttt{n3}$(J,I)$
+for $l=3$.
+
+\heading{Faces and blocks}
+Rule \texttt{C}$(c)$ adds one to the first record of each tetrahedron for each of its
+faces of degree $c$, and subtracts $c$ at the first record of each
+present triple of that degree.
+
+\heading{Two further inequalities}
+The coefficients of \texttt{bound} and \texttt{spread} must be nonnegative.
+
+\heading{A sum around a pair}
+For $p=\{u,v\}$ of value $t$ we have
+\[
+                     \sum_{f\supset p}s_f=(n-4)t+2d_u+2d_v.
+\]
+There are $n-2$ contributions of $t$. The other pairs through
+$u$ contribute $2d_u-t$, and similarly for $v$. If $p$ has $r$
+marked points, (2) bounds the right-hand side by $(n-4)t+4A_n+44r$.
+
+Thus \texttt{bound}$(r,t)$ adds $s_f$ at the first record of each
+triple $f$ for every constituent pair of value $t$ with $r$ marks, and subtracts
+$(n-4)t+4A_n+44r$ at each such pair. The total is nonpositive.
+
+\heading{Two faces of a block}
+For $0\le j<n-3-c$, rule \texttt{spread}$(c,j)$ adds one at
+the first record of each tetrahedron for every ordered pair of faces $(f,g)$ with
+$c_f=c$ and $c_g\ge n-3-j$. These faces are distinct. At the
+first record of each present triple $f$ of degree $c$ subtract
+\[
+                c\,|\{p\subset f: |p|=2,\ t_p\le j\}|.
+\]
+To see the sign, the common pair $p=f\cap g$ is in at least
+$1+c_g$ present triples, obtained from the third point of $g$
+and the $c_g$ points completing $g$ to tetrahedra. Thus
+$t_p\le n-3-c_g\le j$. For fixed $f$ in one tetrahedron the other
+faces give distinct pairs in $f$. The subtraction covers every
+addition over the $c$ tetrahedra containing $f$.
+
+
+\newpage
+\sect{7}{Finite ranges}
+Compute the minimum final score on each type of object separately.
+
+\heading{Five and six points}
+For $G_j$ mark the first $j$ points of a five-set and try all
+$2^{10}$ patterns of holes. Discard a pattern if it contains
+a tetrahedron through a marked point. For $U$ on six points,
+allow all $2^{20}$ patterns. This part of the score ignores
+marks, so trying extra patterns is safe.
+Both scores are invariant under relabelling that preserves
+the marks where used. A five-point pattern is indexed for
+\texttt{f5} by its smallest binary mask over all labellings,
+with triples in lexicographic order from the low bit.
+On six points the checker scans all masks, generating every
+permutation image of each new representative and checking
+coverage by $2\,136$ classes.
+\heading{Points and pairs}
+At a point of colour $c$ take $u=a-1+c$, $v=b-c$. For $V_c$
+try all $D_i$ with $0\le D_0\le\binom u2$, $0\le D_1\le uv$,
+$0\le D_2\le\binom v2$ and sum at most the allowed degree in
+holes. For the minimum $P_r$ at a pair with $r$ marked points,
+try all $0\le x\le a-2+r$, $0\le y\le b-r$.
+
+\heading{Triples and tetrahedra}
+Let $A=\{0,2,3,\ldots,a-3\}$, since a
+completion lies among active points and degree one was excluded.
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item For $T$, the first triple record, try the three pair values
+in $[1,n-2]$ for a hole. For a present triple try them in $[0,n-3]$
+with $c_f\in A$ and
+\[
+             n-3-s_f\le c_f\le n-3-\max_{p\subset f,\ |p|=2}t_p.
+\]
+Try each possible colouring too, requiring $c_f=0$ at any
+present triple containing a marked point. The blocked vertices are the union of three sets of sizes $t_p$.
+\item For $Y$, the second record, try each $J$ and every
+nonnegative integer quadruple summing to $n-3$, requiring
+$m_0\in A$ when $J=0$.
+\item For $B_*$, the first tetrahedron record, try all four face
+degrees in $A$ that are positive. The pair values opposite points of
+the same colour may be sorted, as may the degrees in a block.
+\item For $Z$, the second tetrahedron record, try
+all four nonnegative counts $z_i$ summing to $n-4$ with $z_0\ge b$ such that
+$4\le\sum_{i\in I} i z_i\le4(a-4)$. These bounds follow from the
+four positive degrees in $A$.
+\end{itemize}
+
+\newpage
+\sect{8}{The lower bound}
+Since the equalities cancel and all inequalities contribute
+nonpositively, the sum of all scores is at most
+$L(d+3m)$. A lower bound for that sum is
+\[
+\begin{aligned}
+ M={}&\sum_j\db a{5-j}\db bjG_j
+       +\sum_c\db a{1-c}\db bcV_c
+       +\sum_r\db a{2-r}\db brP_r\\
+ &+\db n3(T+Y)+\db n4\min(0,B_*+Z)+\db n6 U ,
+\end{aligned}
+\]
+where the sums range over possible colour counts. There are at most $\binom n4$ tetrahedra. Two separate minima on the
+records of the same object give a valid lower bound even when their
+minimizers differ. Each tetrahedron contributes two records,
+explaining why we add $B_*$ and $Z$ before taking the
+minimum with zero.
+
+\heading{Certificate values}
+The table gives the exact difference $M-R_n L$ for each
+parameter. The column thresholds $R_nL$ are
+$63\,512\,000\,000\,000\,000\,000$ for $n=20$ and
+$83\,385\,000\,000\,000\,000\,000$ for $n=21$.
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+$a$ & $n=20$ & $n=21$\\
+\midrule
+$13$ & $355\,274\,770\,148\,514\,321$ & $23\,562\,048\,550\,260\,590$\\
+$14$ & $505\,263\,825\,916\,356\,534$ & $329\,832\,842\,770\,047\,121$\\
+$15$ & $736\,992\,721\,181\,572\,664$ & $288\,952\,227\,521\,246\,328$\\
+$16$ & $1\,006\,731\,388\,312\,881\,621$ & $622\,113\,942\,058\,396\,617$\\
+$17$ & $177\,678\,871\,722\,018\,749$ & $93\,904\,875\,049\,622\,030$\\
+$18$ & $376\,413\,866\,293\,602\,532$ & $215\,309\,535\,745\,988\,922$\\
+$19$ & $581\,173\,377\,414\,490\,800$ & $79\,605\,982\,615\,878\,609$\\
+$20$ & $1\,350\,851\,625\,745\,017\,095$ & $747\,026\,456\,887\,122\,423$\\
+$21$ &  & $280\,165\,354\,177\,147\,314$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In each case $L(d+3m)\ge M>R_n L$, contradicting (1).
+This proves Theorem 1 first at $n=20$ and then at $n=21$.\hfill$\square$
+
+\heading{Dependencies}
+The proof uses the earlier nineteen-point result, the
+ten-triple deletion theorem and the two sampling estimates,
+with their respective dependencies. The new numerical part
+consists of the rational bounds in Lemma 2 and the seventeen
+integer checks above.
+
+\newpage
+\sect{9}{Verification}
+
+Run the following commands at the root of the repository.
+\begin{center}
+\begin{tabular}{@{}l@{}}
+\texttt{python3 -B ci/check.py}\\
+\texttt{python3 -B ci/identities.py}\\
+\texttt{python3 -B ci/negative.py}
+\end{tabular}
+\end{center}
+The files in \texttt{data} specify $n$, $a$ and integer
+coefficients. In \texttt{weights} the rule name and indices
+appear in order, as in \texttt{n3:1:0:0:2} for a hole with
+outside counts $0,0,2$. Every entry of \texttt{forms}
+starts with a positive multiplier followed by three or nine
+integers for $W_2$, or by $j$ and sixty-four integers for $W_4$.
+
+We used linear programming to search for coefficients.
+Negative eigenvalues of proposed local moment matrices
+suggested vectors for the squares. The first command checks
+the signs and index ranges and recomputes every minimum, sum
+and final comparison with exact arithmetic in the Python
+standard library. It does not use a solver. The other
+commands test the counts on examples and check rejection
+of corrupted certificates.
+
+\heading{Acknowledgements}
+Javi Lopez directed the work and used OpenAI Codex extensively
+in research, proof development, coding, testing and writing.
+
+\begingroup\small
+\begin{thebibliography}{6}
+\setlength{\itemsep}{4pt}
+\bibitem{dav} C. Davis and contributors.
+\href{https://github.com/1337isnot1337/solved-conjectures/blob/9a18b679ae4035ffba65a6470a998b47b4fe9e46/research/erdos-719-clique-decomposition/LINK-REDUCTION.md}{A link reduction and necessary conditions for Erdős--Sauer}, 12 December 2026.
+\bibitem{er} P. Erdős.
+\href{https://users.renyi.hu/~p_erdos/1981-16.pdf\#page=8}{On the combinatorial problems which I would most like to see solved}.
+Combinatorica \textbf{1} (1981), 25--42, Section IV.3.
+\bibitem{nineteen} J. Lopez. \href{https://github.com/Javilop/erdos-719-nineteen-vertices/blob/b9c26cf31c2e40dca69eea3b9721cdb42f305949/paper.pdf}{Packing tetrahedra on nineteen vertices}, 19 December 2026.
+\bibitem{seventeen} J. Lopez. \href{https://github.com/Javilop/erdos-719-seventeen-vertices/blob/ed187f2bf4c99ca72d9026d00aef84598599d596/paper.pdf}{Packing tetrahedra on seventeen vertices}, 19 December 2026.
+\bibitem{ten} J. Lopez. \href{https://github.com/Javilop/erdos-719-twenty-one/blob/dcefb839b33b163effcc9dcff3b4b9c95b03f050/paper.pdf}{Ten triples after deletion and twenty-one four-sets}, 18 December 2026.
+\bibitem{raz} A. A. Razborov. \href{https://people.cs.uchicago.edu/~razborov/files/turan.pdf}{On 3-hypergraphs with forbidden 4-vertex configurations}. SIAM Journal on Discrete Mathematics \textbf{24} (2010).
+\end{thebibliography}
+\endgroup
+\end{document}
