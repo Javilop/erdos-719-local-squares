@@ -291,3 +291,5 @@ if __name__ == '__main__':
     print('All four direct square expansions passed.')
     for n in DELTA:
         examples(n)
+    import coefficients
+    coefficients.run()

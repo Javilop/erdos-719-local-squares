@@ -1,5 +1,7 @@
 # A single incidence check for orders 18 through 21
 
+[Orders 20 and 21. Check each local scoring rule coefficient by coefficient against the incidence counts](SCORE-MAP.md)
+
 This guide follows the counting argument in [§§5–8](paper.tex#L265-L610) and gives the specialisations for [order 18](https://github.com/Javilop/erdos-719-eighteen-vertices/blob/46fff23656a2c482f2744aa02895f6ebc2172127/paper.tex#L163-L432) and [order 19](https://github.com/Javilop/erdos-719-nineteen-vertices/blob/9c4a8d0f310d3dedb30f5b7d1ee393525d0ee2f4/paper.tex#L163-L538). All counts below use the original $n$ points, even when the sampling argument pads or discards inactive points.
 
 ## Inputs to the comparison
