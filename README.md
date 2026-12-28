@@ -12,6 +12,10 @@ where $m$ is the maximum number of tetrahedra with no common triple between any 
 
 The proof bounds increments of $T_n$ without assuming the exact Turán numbers. Its second ingredient is a pair of finite sums of squares. A local score on six points remembers what happens when two extensions of a fixed pair or four-set overlap. This retains the exact multiplicities at the orders considered.
 
+## One incidence argument for orders 18 to 21
+
+The [counting guide](REVIEW-vghzyx.md) and a [second calculation](crosscheck/README.md) cover all 32 cases, including the two earlier papers on orders 18 and 19. The new calculation enumerates the orbits of six-point systems from two permutation generators. It checks every local minimum and strict comparison from the published multipliers. The earlier order and covering inputs are still necessary.
+
 ## Reproduce the arithmetic
 
 Use Python 3.11 or later with only its standard library. The checker uses integers and exact fractions. It requires neither an optimizer nor a computer algebra package.

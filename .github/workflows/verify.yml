@@ -18,6 +18,9 @@ jobs:
           mkdir results
           git rev-parse HEAD | tee results/revision.txt
           sha256sum --check SHA256SUMS | tee results/hashes.txt
+          python3 -IB crosscheck/recount.py | tee results/recount.txt
+          diff -u crosscheck/expected.txt results/recount.txt
+          python3 -B crosscheck/controls.py | tee results/cross-controls.txt
           python3 -B -O ci/check.py | tee results/counts.txt
           diff -u counts.txt results/counts.txt
           python3 -B -O ci/identities.py | tee results/identities.txt
