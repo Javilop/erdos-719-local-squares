@@ -5,6 +5,22 @@ permissions:
   contents: read
 
 jobs:
+  coefficients:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Replay all 15 parts from the three local Python files
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/replay/ci"
+          cp ci/{coefficients,check,squares}.py "$RUNNER_TEMP/replay/ci/"
+          cd "$RUNNER_TEMP/replay"
+          python3 -IB ci/coefficients.py --jobs 2 | tee log
+          grep -Fx 'Complete replay of 942,162 rows.' log
+          { echo '### Isolated comparison'; echo '~~~text'; cat log; echo '~~~'; } >> "$GITHUB_STEP_SUMMARY"
   count:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

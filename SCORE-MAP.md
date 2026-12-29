@@ -4,7 +4,7 @@ For [vghzyx](https://erdosproblemaday.com/submission/vghzyx), the issue here is 
 
 [coefficients.py](ci/coefficients.py) passes a different formal variable for **each complete price key** to the actual generators in [check.py](ci/check.py). It compares their affine forms, row by row, to a direct construction from the counts below. The constant has its own coordinate. Missing terms have coefficient zero. Both the keys and their integer coefficients must agree and both streams must end together. For example, two distinct charges of opposite sign cannot hide a transposed key even if both submitted prices are zero.
 
-The comparison uses no certificate prices. It tests all 17 choices $n=20,21$ and $13\le a\le n$, taking the uncoloured six-set list once per order. For the six-set list the square forms are set aside. The [square expansion](ci/identities.py#L233-L278) has its own checks and [argument](paper.tex#L265-L328).
+For a quick run, see [Replaying the comparison](#replaying-the-comparison). The comparison uses no certificate prices. It tests all 17 choices $n=20,21$ and $13\le a\le n$, taking the uncoloured six-set list once per order. For the six-set list the square forms are set aside. The [square expansion](ci/identities.py#L233-L278) has its own checks and [argument](paper.tex#L265-L328).
 
 | Record | Order 20 | Order 21 | Generator |
 |---|---:|---:|---|
@@ -42,6 +42,33 @@ Here $d_u$ counts incident holes, the active cap $A$ is 53 or 62, and each mark 
 
 This leaves the [combination of minima](ci/check.py#L327-L346). There is one T and Y per triple and one B and Z per block. The number of blocks is between zero and $\binom n4$, so $\binom n4\min(0,B_*+Z_*)$ is a lower bound regardless of the signs or whether the two minima are attained together.
 
-**Replay.** Run `python3 -B -O ci/coefficients.py` from the repository root. The eight controls each reverse one generator's sign while keeping the incidence side unchanged. Each must fail on an actual coefficient mismatch. The ordinary `ci/identities.py` run includes this check. It shares the six-set orbit generator, whose coverage test is separate. This does not verify the earlier packing and deletion hypotheses. Those inputs and the scope of the contradiction are listed in the [original guide](REVIEW-vghzyx.md).
+## Replaying the comparison
+
+From the repository root, using only the Python standard library, run
+
+```sh
+python3 -IB ci/coefficients.py --jobs 3
+```
+
+Omit `--jobs 3` for one process. Both versions use the same integer comparisons and reject eight sign errors. The last line of a full run must say `Complete replay of 942,162 rows.` The older command `python3 -B -O ci/coefficients.py` still works. The isolated command above loads the two local modules from the script's own directory.
+
+A reviewer with a short time window can split the work. Each part is independent. For example, run `python3 -IB ci/coefficients.py --part 21V` for just the 324,708 point rows at order 21. The 15 invocations below cover the entire comparison once. Run them separately or as a loop.
+
+```sh
+for part in U 20G 21G 20V 21V 20P 21P 20T 21T 20Y 21Y 20B 21B 20Z 21Z
+do
+  python3 -IB ci/coefficients.py --part "$part" || exit 1
+done
+```
+
+Each part checks its own row count against the table. An individual invocation reports only the selected parts. Part U includes both six-point comparisons and all eight sign controls. The other parts need neither the six-point catalogue nor a preceding run.
+
+### A second enumeration of the six-point catalogue
+
+In the comparison model, [independent_reps](ci/coefficients.py) traverses the labelled masks using the cycle $(0\,1\,2\,3\,4\,5)$ and the swap $(0\,1)$. Their conjugates give every adjacent swap, and their inverses are positive powers. Hence reachability is precisely isomorphism under vertex permutations. Starting each traversal at the least unseen mask gives the minimum of each orbit. The two ten-bit lookup tables per generator permute the two halves of the twenty input bits into disjoint sets of output bits.
+
+The scoring code still uses [all 720 relabellings](ci/squares.py). We compare the **ordered lists of minima**, then use the second list for the incidence side of U. All 1,048,576 labelled masks give 2,136 classes. The two methods are in the same submission. A separate referee implementation remains a separate check.
+
+The square terms are tested separately in [identities.py](ci/identities.py). The bounds 53 and 62 and the earlier packing and deletion results are inputs, as detailed in the [original guide](REVIEW-vghzyx.md).
 
 Written by Javi Lopez with OpenAI Codex.

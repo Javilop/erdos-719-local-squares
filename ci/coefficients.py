@@ -10,16 +10,30 @@ from itertools import combinations as sets, combinations_with_replacement as bag
 from itertools import permutations, product, zip_longest
 from math import comb as C, prod
 
+from functools import lru_cache
+from pathlib import Path
+import sys
+
+# -I omits the script directory. Only add the siblings of this checked-in file.
+if __name__ in ("__main__", "__mp_main__") and sys.flags.isolated:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 import check
 import squares
 
 
 class Form:
     """A sparse affine form. No evaluation at a chosen vector of prices."""
+    __slots__ = ("data",)
+
     def __init__(self, data):
         self.data = data
 
     def add(self, other, sign):
+        if type(other) is int and other == 0:
+            return self
+        if type(other) is Form and not other.data:
+            return self
         out = self.data.copy()
         if type(other) is int:
             out[()] = out.get((), 0) + sign*other
@@ -45,11 +59,22 @@ class Form:
     def __mul__(self, factor):
         if type(factor) is not int:
             raise TypeError("not a linear product")
+        if factor == 1:
+            return self
+        if not factor:
+            return ZERO
+        if len(self.data) == 1:
+            (k,v), = self.data.items()
+            return Form({k: factor*v})
         return Form({k: factor*v for k,v in self.data.items()})
 
     __rmul__ = __mul__
 
 
+ZERO = Form({})
+
+
+@lru_cache(maxsize=8192)
 def variable(*key):
     return Form({key: 1})
 
@@ -83,6 +108,7 @@ FIVE = frozenset(range(5))
 TRIPLES = subsets(FIVE,3)
 
 
+@lru_cache(maxsize=1)
 def canonical_fives():
     # Build the action on the ten triples, then map each mask to its minimum.
     index = {t: 1 << i for i,t in enumerate(TRIPLES)}
@@ -264,10 +290,50 @@ def volumes(n,a):
         yield d
 
 
+@lru_cache(maxsize=1)
+def independent_reps():
+    """Partition all labelled six-sets by two generators of S6.
+
+    A six-cycle and (0 1) generate all adjacent transpositions by conjugation.
+    Positive powers suffice for inverse edges. The outer loop visits masks in
+    increasing order, so its first unvisited mask is the orbit minimum.
+    """
+    triples = list(sets(range(5), 3)) + [(i,j,5) for i,j in sets(range(5),2)]
+    def maps(perm):
+        action = [1 << triples.index(tuple(sorted(perm[v] for v in t))) for t in triples]
+        # Split each image into lookups on disjoint halves of the input.
+        def half(bits):
+            out = [0]
+            for bit in bits:
+                out.extend([x | bit for x in out])
+            return out
+        return half(action[:10]), half(action[10:])
+    lo, hi = maps((1,2,3,4,5,0))
+    left, right = maps((1,0,2,3,4,5))
+    seen = bytearray(1<<20)
+    reps = []
+    for mask in range(1<<20):
+        if seen[mask]:
+            continue
+        reps.append(mask)
+        seen[mask] = 1
+        pending = [mask]
+        while pending:
+            x = pending.pop()
+            i,j = x & 1023, x >> 10
+            for y in (lo[i] | hi[j], left[i] | right[j]):
+                if not seen[y]:
+                    seen[y] = 1
+                    pending.append(y)
+    if len(reps) != 2136 or not all(seen):
+        raise ValueError("incomplete independent partition")
+    return tuple(reps)
+
+
 def sixes(canonical):
     six = frozenset(range(6))
     triples = TRIPLES + [p|{5} for p in subsets(FIVE,2)]
-    for mask in squares.orbits(triples):
+    for mask in independent_reps():
         holes = {t for i,t in enumerate(triples) if mask >> i & 1}
         d = Counter()
         for t in triples:
@@ -283,6 +349,15 @@ def sixes(canonical):
             x,y = sorted(sum((q-{v})|{u} in quads for v in q) for u in six-q)
             d["sig",x,y] += 1
         yield d
+
+
+def orbit_check():
+    reps = independent_reps()
+    triples = TRIPLES + [p|{5} for p in subsets(FIVE,2)]
+    actual = tuple(squares.orbits(triples))
+    if actual != reps:
+        raise ValueError("different six-point catalogue")
+    print("All 1,048,576 six-point masks. Both methods give the same 2,136 minima.", flush=True)
 
 
 def controls(canonical):
@@ -315,31 +390,88 @@ def controls(canonical):
                 raise
             continue
         raise ValueError(("missed sign",label))
-    print("Rejected all eight generator sign changes.")
+    print("Rejected all eight generator sign changes.", flush=True)
 
 
-def run():
-    canonical = canonical_fives()
-    controls(canonical)
-    for n,A in [(20,53),(21,62)]:
-        counts = Counter()
-        counts["U"] += compare("U",check.sixes(n,variable,[]),sixes(canonical))
-        for a in range(13,n+1):
+# The fingerprints are row counts only. No submitted prices are loaded.
+RULES = "BGPTUVYZ"
+TOTALS = {
+    20: (14712,27679,1265,125140,2136,171547,16806,4302),
+    21: (19557,32584,1660,170423,2136,324708,22071,5436),
+}
+PARTS = ["U"] + [str(n)+r for r in "GVTYBZP" for n in (21,20)]
+
+
+def part(name):
+    if name not in PARTS:
+        raise ValueError(name)
+    if name == "U":
+        orbit_check()
+        canonical = canonical_fives()
+        controls(canonical)
+        return {(n,"U"):compare("U",check.sixes(n,variable,[]),sixes(canonical))
+                for n in (20,21)}
+    n,r = int(name[:2]),name[2]
+    A = {20:53, 21:62}[n]
+    total = 0
+    for a in range(13,n+1):
+        if r in ("B","T"):
             spread = [[] for _ in range(n-2)]
             for c in range(2,a-2):
                 spread[c] = [(j,variable("spread",c,j)) for j in range(n-3-c)]
+        if r == "G":
             for j in range(min(5,n-a)+1):
-                counts["G"] += compare("G",check.masks(n,a,j,variable),fives(n,a,j,canonical))
+                total += compare(r,check.masks(n,a,j,variable),fives(n,a,j,canonical_fives()))
+        elif r == "V":
             for j in range(min(1,n-a)+1):
-                counts["V"] += compare("V",check.vertices(n,a,j,variable),points(n,a,j,A))
+                total += compare(r,check.vertices(n,a,j,variable),points(n,a,j,A))
+        elif r == "P":
             for j in range(min(2,n-a)+1):
-                counts["P"] += compare("P",check.pairs(n,a,j,variable),pairs(n,a,j,A))
-            counts["T"] += compare("T",check.triples(n,a,variable,spread),triples(n,a))
-            counts["Y"] += compare("Y",check.profiles(n,a,variable),outside(n,a))
-            counts["B"] += compare("B",check.blocks(n,a,variable,spread),blocks(n,a))
-            counts["Z"] += compare("Z",check.volumes(n,a,variable),volumes(n,a))
-        print(n,sorted(counts.items()),flush=True)
+                total += compare(r,check.pairs(n,a,j,variable),pairs(n,a,j,A))
+        elif r == "T":
+            total += compare(r,check.triples(n,a,variable,spread),triples(n,a))
+        elif r == "Y":
+            total += compare(r,check.profiles(n,a,variable),outside(n,a))
+        elif r == "B":
+            total += compare(r,check.blocks(n,a,variable,spread),blocks(n,a))
+        elif r == "Z":
+            total += compare(r,check.volumes(n,a,variable),volumes(n,a))
+    return {(n,r):total}
 
 
-if __name__=="__main__":
-    run()
+def run(parts=None, jobs=1):
+    names = PARTS if parts is None else parts
+    if not names or len(set(names)) != len(names):
+        raise ValueError("empty or duplicated parts")
+    def collect(results):
+        counts = {}
+        for name, result in zip(names,results):
+            for (n,r),k in result.items():
+                if (n,r) in counts or k != TOTALS[n][RULES.index(r)]:
+                    raise ValueError(("row count",n,r,k))
+                counts[n,r] = k
+            print(name, sum(result.values()), "rows passed", flush=True)
+        return counts
+    if jobs == 1:
+        counts = collect(map(part,names))
+    else:
+        from concurrent.futures import ProcessPoolExecutor
+        with ProcessPoolExecutor(max_workers=jobs) as pool:
+            counts = collect(pool.map(part,names))
+    if set(names) != set(PARTS):
+        print("Selected parts only. A complete run needs all 15 parts.")
+        return
+    if set(counts) != set(product(TOTALS,RULES)) or sum(counts.values()) != 942162:
+        raise ValueError("incomplete replay")
+    for n in (20,21):
+        print(n,[(r,counts[n,r]) for r in RULES],flush=True)
+    print("Complete replay of 942,162 rows.")
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--jobs", type=int, choices=range(1,5), default=1)
+    parser.add_argument("--part", nargs="+", choices=PARTS)
+    args = parser.parse_args()
+    run(args.part, args.jobs)
