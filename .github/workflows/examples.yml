@@ -1,0 +1,22 @@
+name: Check examples with four to eight inactive points
+'on':
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  examples:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check nine examples and three negative controls
+        run: |
+          set -euo pipefail
+          sha256sum --strict -c SHA256SUMS
+          python3 -IBS ci/inactive.py | tee "$RUNNER_TEMP/results.txt"
+          python3 -IBS ci/inactive.py --emit 21 8 > "$RUNNER_TEMP/example.txt"
+          test "$(wc -l < "$RUNNER_TEMP/example.txt")" -eq 841
+          { echo '~~~text'; cat "$RUNNER_TEMP/results.txt"; echo '~~~'; } >> "$GITHUB_STEP_SUMMARY"

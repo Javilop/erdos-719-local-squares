@@ -16,6 +16,8 @@ The proof bounds increments of $T_n$ without assuming the exact Turán numbers. 
 
 The [counting guide](REVIEW-vghzyx.md) and a [second calculation](crosscheck/README.md) cover all 32 cases, including the two earlier papers on orders 18 and 19. The new calculation enumerates the orbits of six-point systems from two permutation generators. It checks every local minimum and strict comparison from the published multipliers. The earlier order and covering inputs are still necessary.
 
+[Nine test families with four to eight inactive points](INACTIVE.md) cover the lower active counts for an independent test of the local rules.
+
 ## Reproduce the arithmetic
 
 Use Python 3.11 or later with only its standard library. The checker uses integers and exact fractions. It requires neither an optimizer nor a computer algebra package.
